@@ -1,0 +1,9 @@
+{
+    "heart_rate": 84.7,
+    "spo2": 98.1,
+    "temperature": 36.8,
+    "heart_condition": "Normal",
+    "spo2_condition": "Normal",
+    "temp_condition": "Normal",
+    "timestamp": "2026-05-14T07:29:38.212954+00:00"
+}
