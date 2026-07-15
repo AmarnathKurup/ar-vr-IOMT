@@ -7,12 +7,13 @@ This project is an AI-powered Internet of Medical Things (IoMT) healthcare monit
 ## Project Structure
 
 ```
-AR-VR-IOMT/
-│
-├── API/                  # Backend Flask REST API
-├── Simulator/            # Sensor Simulator & Frontend
+AR-VR-IOMT-MAIN/
+│────AR-VR-IOMT
+      ├── API Project/          # Backend Flask REST API
+      ├── Simulator/            # Sensor Simulator & Frontend
 ├── AI ML IOMT/           # Machine Learning Module
-├── VR/                   # Unity VR Project (Future Integration)
+├── ARVR_Healthcare_Backend/  
+├── XR_IOMT/                   # Unity VR Project (Future Integration)
 └── requirements.txt
 ```
 
@@ -47,7 +48,7 @@ Clone the repository
 
 ```bash
 git clone <repository-url>
-cd AR-VR-IOMT
+cd AR-VR-IOMT-MAIN
 ```
 
 Create a virtual environment
