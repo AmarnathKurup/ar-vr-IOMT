@@ -4,6 +4,30 @@ from flask_cors import CORS
 
 app = Flask(__name__)
 CORS(app)
+publisher_running = True
+
+@app.route('/api/v1/publisher/start', methods=['POST'])
+def start_publisher():
+    global publisher_running
+
+    publisher_running = True
+
+    return jsonify({
+        "status": "running",
+        "message": "Publisher Started"
+    })
+
+@app.route('/api/v1/publisher/stop', methods=['POST'])
+def stop_publisher():
+    global publisher_running
+
+    publisher_running = False
+
+    return jsonify({
+        "status": "stopped",
+        "message": "Publisher Stopped"
+    })
+
 
 
 # ===============================
@@ -96,6 +120,11 @@ temp_store = []
 
 @app.route('/api/v1/temp', methods=['POST'])
 def publish_temp():
+    if not publisher_running:
+        return jsonify({
+            "message": "Publisher is paused"
+        }), 403
+    
     data = request.json
     data["timestamp"] = datetime.datetime.now().isoformat()
     temp_store.append(data)
@@ -120,6 +149,11 @@ max30100_store = []
 
 @app.route('/api/v1/max30100', methods=['POST'])
 def publish_max30100():
+    if not publisher_running:
+        return jsonify({
+            "message": "Publisher is paused"
+        }), 403
+
     data = request.json
     data["timestamp"] = datetime.datetime.now().isoformat()
     max30100_store.append(data)
@@ -144,6 +178,11 @@ combined_store = []
 
 @app.route('/api/v1/combined', methods=['POST'])
 def receive_combined():
+    if not publisher_running:
+        return jsonify({
+            "message": "Publisher is paused"
+        }), 403
+    
     data = request.json
     combined_store.append(data)
 
@@ -170,7 +209,9 @@ def home():
         "endpoints Post requests": [
             "/api/v1/max30100",
             "/api/v1/temp",
-            "/api/v1/combined"
+            "/api/v1/combined",
+            "/api/v1/publisher/start",
+            "/api/v1/publisher/stop"
         ],
         "endpoints Get requests": [
             "/api/v1/max30100/latest",

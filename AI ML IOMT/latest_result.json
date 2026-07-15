@@ -1,15 +1,17 @@
 {
-  "heart_rate": 309.6,
-  "spo2": 98.0,
-  "temperature": 42.1,
-  "anomaly_score": 9.525576,
+  "heart_rate": 220.0,
+  "spo2": 56.6,
+  "temperature": 38.3,
+  "anomaly_score": 13.699363,
   "threshold": 0.095289,
-  "severity_ratio": 99.965496,
+  "severity_ratio": 143.767017,
   "anomaly_detected": true,
   "condition": "CRITICAL",
+  "predicted_severity": "CRITICAL",
+  "confidence_score": 99.9,
   "flatline": false,
-  "reason": "LSTM Autoencoder detected abnormal temporal physiological behaviour exceeding learned reconstruction boundaries by 99.97\u00d7. Reconstruction divergence is escalating toward the end of the observation window, peaking at timestep 10/10 (step error=22.658037, total error=9.525576, threshold=0.095289).",
+  "reason": "LSTM Autoencoder detected abnormal temporal physiological behaviour exceeding learned reconstruction boundaries by 143.77\u00d7. Reconstruction divergence is escalating toward the end of the observation window, peaking at timestep 6/10 (step error=41.703495, total error=13.699363, threshold=0.095289).",
   "model": "LSTM Autoencoder",
-  "timestamp": "2026-05-14T12:54:25.366214",
-  "cycle": 148
+  "timestamp": "2026-07-15T08:07:05.542827",
+  "cycle": 6
 }
