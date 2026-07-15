@@ -28,7 +28,12 @@ def stop_publisher():
         "message": "Publisher Stopped"
     })
 
+@app.route('/api/v1/publisher/status', methods=['GET'])
+def publisher_status():
 
+    return jsonify({
+        "status": "running" if publisher_running else "stopped"
+    })
 
 # ===============================
 # EXPORT COMBINED DATA (IMPORTANT)

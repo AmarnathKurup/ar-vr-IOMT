@@ -25,6 +25,7 @@ import os
 import sys
 import time
 from datetime import datetime
+from collections import deque
 
 import joblib
 import numpy as np
@@ -38,6 +39,8 @@ from model import LSTMAE
 # =============================================================================
 
 HR_TEMP_API = "http://127.0.0.1:5000/api/v1/combined/latest"
+
+PUBLISHER_STATUS_API = "http://127.0.0.1:5000/api/v1/publisher/status"
 
 SEQ_LEN       = 10       # sequence window length
 POLL_INTERVAL = 1.0      # seconds between sensor reads
@@ -106,6 +109,25 @@ def fetch_reading():
     except Exception as e:
         print(f"❌ API Error: {e}")
         return None, None, None
+
+# =============================================================================
+# PUBLISHER STATUS
+# =============================================================================
+
+def is_publisher_running():
+    try:
+
+        response = requests.get(PUBLISHER_STATUS_API, timeout=2)
+
+        data = response.json()
+
+        return data.get("status") == "running"
+
+    except Exception:
+
+        return False
+
+
 
 # =============================================================================
 # DEAD / FLATLINE DETECTION
@@ -307,8 +329,23 @@ def save_result(result: dict):
 # =============================================================================
 
 cycle = 0
+publisher_paused = False
+# Sliding window of latest sensor readings
+readings = deque(maxlen=SEQ_LEN)
+
 try:
     while True:
+        if not is_publisher_running():
+            if not publisher_paused:
+
+                print("⏸ Publisher stopped. Waiting for simulator...")
+
+                publisher_paused = True
+
+            time.sleep(1)
+
+            continue
+        publisher_paused = False
 
         cycle += 1
         print(f"================ Cycle {cycle} ================")
@@ -326,8 +363,9 @@ try:
             time.sleep(LOOP_PAUSE)
             continue
 
-        # ── Collect SEQ_LEN-length sensor window ──────────────────────────────
-        readings = [[hr_pre, spo2_pre, temp_pre]]
+        # ── Add the newest reading to the sliding window ──────────────────────
+        readings.append([hr_pre, spo2_pre, temp_pre])
+
         print(
             f"[{len(readings):02d}/{SEQ_LEN}] "
             f"HR={hr_pre:.1f} bpm | "

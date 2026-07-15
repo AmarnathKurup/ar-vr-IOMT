@@ -45,6 +45,8 @@ SENSOR_API = f"{BASE_API}/api/v1/max30100"
 
 COMBINED_API = f"{BASE_API}/api/v1/combined"
 
+STATUS_API = f"{BASE_API}/api/v1/publisher/status"
+
 # ── Intercept print() so we can stream logs to the browser ──────────────────
 
 class _QueueWriter:
@@ -83,6 +85,16 @@ def send_to_api(selection):
     while not _stop_event.is_set():
 
         try:
+
+            # ==========================================
+            # CHECK PUBLISHER STATUS
+            # ==========================================
+
+            status = requests.get(STATUS_API, timeout=2).json()
+
+            if status["status"] != "running":
+                time.sleep(1)
+                continue
 
             # ==========================
             # TEMPERATURE
@@ -195,6 +207,12 @@ def start():
 
     _stop_event = threading.Event()
     _running = True
+    # Notify backend that publishing has started
+    try:
+        requests.post(f"{BASE_API}/api/v1/publisher/start")
+    except Exception as e:
+        print(f"[WARNING] Failed to notify backend: {e}")
+
 
     def _run():
         global _running
@@ -241,6 +259,12 @@ def stop():
     if _stop_event:
         _stop_event.set()
     _running = False
+
+        # Notify backend that publishing has stopped
+    try:
+        requests.post(f"{BASE_API}/api/v1/publisher/stop")
+    except Exception as e:
+        print(f"[WARNING] Failed to notify backend: {e}")
 
     return jsonify({"status": "stopped"})
 
